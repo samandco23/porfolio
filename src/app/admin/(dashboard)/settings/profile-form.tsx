@@ -40,6 +40,7 @@ export function ProfileForm({ profile }: { profile: ProfileRecord }) {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
@@ -65,6 +66,7 @@ export function ProfileForm({ profile }: { profile: ProfileRecord }) {
   });
 
   const onSubmit = (values: ProfileInput) => {
+    if (uploading) return;
     const fd = new FormData();
     for (const [key, value] of Object.entries(values)) {
       fd.append(key, String(value ?? ""));
@@ -126,9 +128,11 @@ export function ProfileForm({ profile }: { profile: ProfileRecord }) {
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Avatar URL (optional)" error={state.errors?.avatarUrl ?? errors.avatarUrl?.message}>
-          <ImageUpload disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValue("avatarUrl", url, { shouldDirty: true, shouldValidate: true })} />
-          <input className="input-dark" placeholder="Or enter an image URL" {...register("avatarUrl")} />
+        <Field label="Avatar" error={state.errors?.avatarUrl ?? errors.avatarUrl?.message}>
+          <ImageUpload label="Upload avatar" disabled={pending} onUploadChange={onUploadChange}
+            previews={[watch("avatarUrl") ?? ""]}
+            onUploaded={([url]) => setValue("avatarUrl", url, { shouldDirty: true, shouldValidate: true })} />
+          <input className="input-dark" readOnly={uploading} placeholder="Or enter an image URL" {...register("avatarUrl")} />
         </Field>
         <Field label="Resume URL (PDF)" hint="When provided, the résumé link appears on the homepage and About page." error={state.errors?.resumeUrl ?? errors.resumeUrl?.message}>
           <input className="input-dark" placeholder="https://..." {...register("resumeUrl")} />

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { projectSchema, type ProjectInput } from "@/lib/validators";
+import { MAX_PROJECT_SCREENSHOTS, readScreenshotLines } from "@/lib/project-content";
 import { saveProject } from "@/lib/actions/admin";
 import { slugify } from "@/lib/utils";
 import { Field } from "@/app/admin/(dashboard)/settings/profile-form";
@@ -44,6 +45,7 @@ export function ProjectEditor({ project, adminBase }: {
   const {
     register,
     handleSubmit,
+    getValues,
     setValue,
     watch,
     formState: { errors },
@@ -79,8 +81,10 @@ export function ProjectEditor({ project, adminBase }: {
   });
 
   const slug = watch("slug");
+  const screenshots = readScreenshotLines(watch("screenshots"));
 
   const onSubmit = (values: ProjectInput) => {
+    if (uploading) return;
     const fd = new FormData();
     for (const [k, v] of Object.entries(values)) {
       fd.append(k, String(v ?? ""));
@@ -128,9 +132,11 @@ export function ProjectEditor({ project, adminBase }: {
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Project image URL (optional)" error={state.errors?.imageUrl ?? errors.imageUrl?.message}>
-            <ImageUpload disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })} />
-            <input className="input-dark" placeholder="Or enter an image URL" {...register("imageUrl")} />
+          <Field label="Project cover image" error={state.errors?.imageUrl ?? errors.imageUrl?.message}>
+            <ImageUpload label="Upload cover image" disabled={pending} onUploadChange={onUploadChange}
+              previews={[watch("imageUrl") ?? ""]}
+              onUploaded={([url]) => setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })} />
+            <input className="input-dark" readOnly={uploading} placeholder="Or enter an image URL" {...register("imageUrl")} />
           </Field>
           <Field label="Year" error={state.errors?.year ?? errors.year?.message}>
             <input className="input-dark" placeholder="2026" {...register("year")} />
@@ -178,13 +184,15 @@ export function ProjectEditor({ project, adminBase }: {
         <Field label="The outcome" hint="Concrete improvements, measured results or lessons learned." error={state.errors?.outcome ?? errors.outcome?.message}>
           <textarea rows={4} className="input-dark resize-y" {...register("outcome")} />
         </Field>
-        <Field label="Screenshots" hint="Up to 6 image URLs, one per line." error={state.errors?.screenshots ?? errors.screenshots?.message}>
-          <textarea rows={4} className="input-dark resize-y" {...register("screenshots")} />
+        <Field label="Screenshots" hint={`Up to ${MAX_PROJECT_SCREENSHOTS} images. Edit the entries to remove or reorder them.`} error={state.errors?.screenshots ?? errors.screenshots?.message}>
+          <ImageUpload disabled={pending} onUploadChange={onUploadChange} label="Upload screenshots"
+            previews={screenshots} availableFiles={Math.max(0, MAX_PROJECT_SCREENSHOTS - screenshots.length)}
+            onUploaded={(urls) => {
+              const current = getValues("screenshots").trim();
+              setValue("screenshots", [current, ...urls].filter(Boolean).join("\n"), { shouldDirty: true, shouldValidate: true });
+            }} />
+          <textarea rows={4} readOnly={uploading} className="input-dark resize-y" {...register("screenshots")} />
         </Field>
-        <ImageUpload disabled={pending} onUploadChange={onUploadChange} label="Add a screenshot" onUploaded={(url) => {
-          const current = watch("screenshots") || "";
-          setValue("screenshots", [current.trim(), url].filter(Boolean).join("\n"), { shouldDirty: true, shouldValidate: true });
-        }} />
       </section>
 
       <div className="flex items-center gap-4">

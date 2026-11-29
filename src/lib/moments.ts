@@ -3,7 +3,9 @@ import { imageSource } from "./project-content";
 import { isReservedSlug } from "./constants";
 
 export const MOMENT_KINDS = ["EVENT", "MEMORY", "GALLERY"] as const;
+export const MAX_MOMENT_PHOTOS = 20;
 const photoSchema = z.object({ url: imageSource, caption: z.string().trim().max(200).default("") });
+const gallerySchema = z.array(photoSchema).max(MAX_MOMENT_PHOTOS);
 export type MomentPhoto = z.infer<typeof photoSchema>;
 
 /** One photo per line: https://… | optional caption. */
@@ -14,7 +16,7 @@ export function readPhotoLines(value: string): MomentPhoto[] {
   });
 }
 export function parseMomentPhotos(value: string): MomentPhoto[] {
-  try { const parsed = z.array(photoSchema).max(20).safeParse(JSON.parse(value)); return parsed.success ? parsed.data : []; }
+  try { const parsed = gallerySchema.safeParse(JSON.parse(value)); return parsed.success ? parsed.data : []; }
   catch { return []; }
 }
 export function photoLines(value: string): string {
@@ -37,7 +39,7 @@ export const momentSchema = z.object({
   location: z.string().trim().max(120).default(""),
   album: z.string().trim().max(80).default(""),
   coverUrl: imageSource.or(z.literal("")).default(""),
-  images: z.string().max(16000).refine((value) => z.array(photoSchema).max(20).safeParse(readPhotoLines(value)).success, "Add up to 20 images, one per line, with optional captions (200 characters max)").default(""),
+  images: z.string().max(16000).refine((value) => gallerySchema.safeParse(readPhotoLines(value)).success, `Add up to ${MAX_MOMENT_PHOTOS} images, one per line, with optional captions (200 characters max)`).default(""),
   featured: z.boolean().default(false),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("DRAFT"),
   order: z.coerce.number().int().min(0).max(999).default(0),

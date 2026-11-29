@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveMoment } from "@/lib/actions/admin";
-import { MOMENT_KINDS, photoLines } from "@/lib/moments";
+import { MAX_MOMENT_PHOTOS, MOMENT_KINDS, photoLines, readPhotoLines } from "@/lib/moments";
 import type { MomentInput } from "@/lib/moments";
 import { slugify } from "@/lib/utils";
 import { Field } from "../settings/profile-form";
@@ -17,10 +17,21 @@ export function MomentEditor({ moment, adminBase }: { moment?: Omit<EditableMome
   const { uploading, onUploadChange } = useImageUploads();
   const [state, setState] = useState({ ok: false, message: "", errors: {} as Record<string, string> });
   const router = useRouter();
+  const galleryPhotos = readPhotoLines(values.images);
   const textField = (name: keyof EditableMoment, label: string, rows?: number) => <Field label={label} error={state.errors[name]}>{rows ? <textarea name={name} className="input-dark resize-y" rows={rows} value={String(values[name] ?? "")} onChange={(event) => setValues({ ...values, [name]: event.target.value })} /> : <input name={name} className="input-dark" type={name === "date" ? precision === "year" ? "number" : precision === "month" ? "month" : "date" : name === "order" ? "number" : "text"} min={name === "order" ? 0 : name === "date" && precision === "year" ? 1900 : undefined} max={name === "order" ? 999 : name === "date" && precision === "year" ? 2199 : undefined} value={String(values[name] ?? "")} onChange={(event) => setValues({ ...values, [name]: event.target.value })} />}</Field>;
   return <form className="card-dark space-y-5 p-6" onSubmit={(event) => {
-    event.preventDefault(); const formData = new FormData(event.currentTarget);
-    startTransition(async () => { const result = await saveMoment(state, formData); setState(result); if (result.ok && result.id) { router.replace(`${adminBase}/moments?edit=${result.id}`); router.refresh(); } });
+    event.preventDefault();
+    if (uploading) return;
+    const formData = new FormData(event.currentTarget);
+    startTransition(async () => {
+      const result = await saveMoment(state, formData);
+      setState(result);
+      if (result.ok && result.id && !moment?.id) {
+        router.replace(`${adminBase}/moments?edit=${result.id}`);
+      } else if (result.ok) {
+        router.refresh();
+      }
+    });
   }}>
     {moment?.id && <input type="hidden" name="id" value={moment.id} />}
     <h2 className="font-mono text-xl text-white">{moment ? "Edit moment" : "New event, memory or gallery"}</h2>
@@ -33,10 +44,20 @@ export function MomentEditor({ moment, adminBase }: { moment?: Omit<EditableMome
       {textField("date", "Date (optional)")}{textField("location", "Location (optional)")}{textField("album", "Album (optional)")}{textField("order", "Order")}
     </div>
     {textField("description", "Summary *", 3)}{textField("content", "Story / event details (Markdown)", 8)}
-    <ImageUpload label="Choose cover image" disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValues((current) => ({ ...current, coverUrl: url }))} />
-    {textField("coverUrl", "Cover image URL (optional)")}
-    <Field label="Gallery photos" hint="Up to 20 photos, one per line. Add | caption for an optional caption." error={state.errors.images}><textarea name="images" rows={8} className="input-dark resize-y" value={values.images} onChange={(event) => setValues({ ...values, images: event.target.value })} /></Field>
-    <ImageUpload label="Add a gallery photo" disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValues((current) => ({ ...current, images: [current.images, url].filter(Boolean).join("\n") }))} />
+    <Field label="Moment cover image" error={state.errors.coverUrl}>
+      <ImageUpload label="Upload cover image" disabled={pending} onUploadChange={onUploadChange}
+        previews={[values.coverUrl]}
+        onUploaded={([url]) => setValues((current) => ({ ...current, coverUrl: url }))} />
+      <input name="coverUrl" className="input-dark" readOnly={uploading} placeholder="Or enter an image URL"
+        value={values.coverUrl} onChange={(event) => setValues({ ...values, coverUrl: event.target.value })} />
+    </Field>
+    <Field label="Gallery photos" hint={`Up to ${MAX_MOMENT_PHOTOS} photos, one per line. Add | caption to an entry to give it a caption.`} error={state.errors.images}>
+      <ImageUpload label="Upload gallery photos" disabled={pending} onUploadChange={onUploadChange}
+        previews={galleryPhotos.map((photo) => photo.url)} availableFiles={Math.max(0, MAX_MOMENT_PHOTOS - galleryPhotos.length)}
+        onUploaded={(urls) => setValues((current) => ({ ...current, images: [current.images.trim(), ...urls].filter(Boolean).join("\n") }))} />
+      <textarea name="images" rows={8} readOnly={uploading} className="input-dark resize-y"
+        value={values.images} onChange={(event) => setValues({ ...values, images: event.target.value })} />
+    </Field>
     <label className="flex items-center gap-3 text-sm text-zinc-300"><input name="featured" type="checkbox" checked={values.featured} onChange={(event) => setValues({ ...values, featured: event.target.checked })} /> Feature on homepage</label>
     <button disabled={pending || uploading} className="btn-primary">{pending ? "Saving…" : "Save moment"}</button>
     {state.message && <p role="status" className={state.ok ? "text-accent" : "text-red-400"}>{state.message}</p>}

@@ -8,14 +8,20 @@ export const webUrl = z.string().trim().max(500).url("Must be a valid URL").refi
 
 export const imageSource = webUrl.or(z.string().trim().refine(isUploadedImagePath, "Use an uploaded image or an HTTP(S) URL"));
 
+export const MAX_PROJECT_SCREENSHOTS = 6;
+
+export function readScreenshotLines(value: string): string[] {
+  return value.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+}
+
 export const caseStudySchema = z.object({
   challenge: z.string().trim().max(2000).default(""),
   approach: z.string().trim().max(2000).default(""),
   outcome: z.string().trim().max(2000).default(""),
   screenshots: z.string().trim().max(4000).default("").refine((value) => {
-    const urls = value.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
-    return urls.length <= 6 && urls.every((url) => imageSource.safeParse(url).success);
-  }, "Add up to 6 images, one per line"),
+    const urls = readScreenshotLines(value);
+    return urls.length <= MAX_PROJECT_SCREENSHOTS && urls.every((url) => imageSource.safeParse(url).success);
+  }, `Add up to ${MAX_PROJECT_SCREENSHOTS} images, one per line`),
 });
 
 export type CaseStudy = z.infer<typeof caseStudySchema>;

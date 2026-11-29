@@ -125,7 +125,7 @@ After saving a project or article, use **Preview saved version** to open its pri
 
 ### Image uploads
 
-Choose an image file in the admin editor and save the form to attach it. Direct uploads support project covers and screenshots, article covers, avatars, and moment covers and galleries. JPEG, PNG, WebP and AVIF files up to 4 MB are accepted. Existing image URLs remain supported.
+Choose a file for a cover or avatar, or select several files together for project screenshots or moment galleries. The editor previews the images before you save. Projects support up to 6 screenshots and moment galleries up to 20 photos. JPEG, PNG, WebP and AVIF files up to 4 MB each are accepted. Existing image URLs remain supported.
 
 New files use the existing PostgreSQL database by default. Apply the Prisma schema before running locally. The `vercel-build` script applies it during deployment. To store new uploads in Cloudinary's `portfolio` folder, set these optional server-side variables:
 

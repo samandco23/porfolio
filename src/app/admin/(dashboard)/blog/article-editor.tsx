@@ -67,6 +67,7 @@ export function ArticleEditor({ article, adminBase }: {
   const slug = watch("slug");
 
   const onSubmit = (values: ArticleInput) => {
+    if (uploading) return;
     const fd = new FormData();
     fd.append("title", values.title);
     fd.append("slug", values.slug);
@@ -120,9 +121,11 @@ export function ArticleEditor({ article, adminBase }: {
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Cover image URL (optional)" error={state.errors?.coverUrl ?? errors.coverUrl?.message}>
-            <ImageUpload disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValue("coverUrl", url, { shouldDirty: true, shouldValidate: true })} />
-            <input className="input-dark" placeholder="Or enter an image URL" {...register("coverUrl")} />
+          <Field label="Article cover image" error={state.errors?.coverUrl ?? errors.coverUrl?.message}>
+            <ImageUpload label="Upload cover image" disabled={pending} onUploadChange={onUploadChange}
+              previews={[watch("coverUrl")]}
+              onUploaded={([url]) => setValue("coverUrl", url, { shouldDirty: true, shouldValidate: true })} />
+            <input className="input-dark" readOnly={uploading} placeholder="Or enter an image URL" {...register("coverUrl")} />
           </Field>
           <Field label="Tags" hint="Comma-separated, max 12.">
             <input className="input-dark" placeholder="security, osint" {...register("tags")} />

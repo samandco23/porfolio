@@ -6,7 +6,7 @@ import { ArrowLeft, ExternalLink, Github, Eye } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { ProjectCover } from "@/components/project-cover";
 import { TagList } from "@/components/tag-list";
-import { parseProjectContent } from "@/lib/project-content";
+import { parseProjectContent, readScreenshotLines } from "@/lib/project-content";
 import Image from "next/image";
 import { canOptimizeImage } from "@/lib/media";
 
@@ -16,7 +16,7 @@ export function ProjectDetail({ project, related = [], preview = false }: {
   project: DetailProject; related?: DetailProject[]; preview?: boolean;
 }) {
   const { content, details } = parseProjectContent(project.content);
-  const screenshots = details.screenshots.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+  const screenshots = readScreenshotLines(details.screenshots);
   const sections = [
     { key: "project.challenge", content: details.challenge },
     { key: "project.approach", content: details.approach },
