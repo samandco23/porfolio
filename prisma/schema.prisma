@@ -24,6 +24,42 @@ model User {
   updatedAt    DateTime @updatedAt
 }
 
+model AuthorAccount {
+  id           String              @id @default(cuid())
+  email        String              @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime            @default(now())
+  submissions  ArticleSubmission[]
+}
+
+model ArticleSubmission {
+  id             String           @id @default(cuid())
+  authorId       String
+  author         AuthorAccount    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  title          String
+  excerpt        String
+  content        String
+  tags           String           @default("")
+  status         SubmissionStatus @default(DRAFT)
+  reviewFeedback String?
+  submittedAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  articleId      String?          @unique
+  article        Article?         @relation(fields: [articleId], references: [id], onDelete: SetNull)
+
+  @@index([authorId, updatedAt])
+  @@index([status, submittedAt])
+}
+
+enum SubmissionStatus {
+  DRAFT
+  PENDING
+  REJECTED
+  APPROVED
+}
+
 // ─────────────────────────────────────────────────────────────
 // Global profile — single row (id = "default"), drives the
 // whole public site: hero, about, contact, footer
@@ -126,6 +162,8 @@ model Article {
   views       Int           @default(0)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+  authorName   String?
+  submission   ArticleSubmission?
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -155,6 +193,17 @@ model UploadedImage {
   mediaType String
   bytes     Bytes
   createdAt DateTime @default(now())
+}
+
+model UploadedDocument {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  size      Int
+  isPdf     Boolean
+  bytes     Bytes
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 // ─────────────────────────────────────────────────────────────

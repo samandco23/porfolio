@@ -5,7 +5,7 @@ import { translateRecord, publicTranslations } from "@/lib/translations";
 import { siteContentSchema } from "@/lib/site-content";
 import { getProfile } from "@/lib/localized-queries";
 const mocks = vi.hoisted(() => ({ cookies: vi.fn(), profile: vi.fn(), content: vi.fn() }));
-vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
+vi.mock("next/headers", () => ({ cookies: mocks.cookies, headers: vi.fn().mockResolvedValue({ get: () => null }) }));
 vi.mock("@/lib/queries", () => ({ getProfile: mocks.profile, getSiteContent: mocks.content }));
 
 describe("language and theme preferences", () => {

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const article = await getArticleBySlug(slug);
   if (!article) return { title: "Article not found", robots: { index: false } };
   return pageMetadata({ title: article.title, description: article.excerpt,
-    path: `/blog/${article.slug}`, kind: "article", slug: article.slug,
+    path: `/blog/${article.slug}`, kind: "article", slug: article.slug, authorName: article.authorName,
     publishedAt: article.publishedAt ?? article.createdAt, updatedAt: article.updatedAt });
 }
 
@@ -22,6 +22,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!article) notFound();
   const [profile, { locale }] = await Promise.all([getProfile(), readPreferences()]);
   const siteUrl = profile?.siteUrl || getSiteUrl();
+  const authorName = article.authorName || profile?.fullName;
   const structuredData = {
     "@context": "https://schema.org", "@type": "BlogPosting",
     headline: article.title, description: article.excerpt,
@@ -29,7 +30,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     image: article.coverUrl ? new URL(article.coverUrl, siteUrl).href : undefined,
     datePublished: new Date(article.publishedAt ?? article.createdAt).toISOString(),
     dateModified: new Date(article.updatedAt).toISOString(),
-    author: profile?.fullName ? { "@type": "Person", name: profile.fullName } : undefined,
+    author: authorName ? { "@type": "Person", name: authorName } : undefined,
     keywords: article.tagList.join(", "),
   };
   return <>

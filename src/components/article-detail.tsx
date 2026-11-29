@@ -15,7 +15,10 @@ export function ArticleDetail({ article, preview = false }: { article: Article &
     {!preview && <Link href="/blog" className="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-zinc-400 hover:text-accent">
       <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> <SiteText name="components.article-detail.1" /> </Link>}
     <header className="mt-8 border-b border-zinc-800 pb-8">
-      <time dateTime={new Date(date).toISOString()} className="font-mono text-xs text-zinc-400">{formatDate(date)}</time>
+      <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-400">
+        <time dateTime={new Date(date).toISOString()}>{formatDate(date)}</time>
+        {article.authorName && <span className="text-accent">{article.authorName}</span>}
+      </div>
       <h1 className="display-heading mt-5">{article.title}</h1>
       <p className="mt-4 text-lg text-zinc-400">{article.excerpt}</p>
       <div className="mt-5 flex flex-wrap items-center gap-4">

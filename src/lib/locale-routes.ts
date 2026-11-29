@@ -1,6 +1,6 @@
 import { normalizeLocale, type Locale } from "./preferences";
 
-const PUBLIC_ROOTS = new Set(["about", "projects", "blog", "moments", "contact"]);
+const PUBLIC_ROOTS = new Set(["about", "projects", "blog", "moments", "contact", "auteurs"]);
 
 export function stripLocale(pathname: string): string {
   const match = /^\/(fr|en)(?=\/|$)/.exec(pathname);
@@ -16,7 +16,7 @@ export function isPublicPath(pathname: string): boolean {
   if (pathname === "/") return true;
   const parts = pathname.split("/").filter(Boolean);
   if (!PUBLIC_ROOTS.has(parts[0])) return false;
-  if (["about", "contact"].includes(parts[0])) return parts.length === 1;
+  if (["about", "contact", "auteurs"].includes(parts[0])) return parts.length === 1;
   return parts.length <= 2;
 }
 

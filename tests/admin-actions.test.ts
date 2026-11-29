@@ -30,7 +30,7 @@ function form(values: Record<string, string>) {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.session.mockResolvedValue({ user: { id: "admin" } });
+  mocks.session.mockResolvedValue({ user: { id: "admin", role: "ADMIN" } });
   mocks.db.user.findUnique.mockResolvedValue({ id: "admin" });
   mocks.db.moment.create.mockResolvedValue({ id: "moment" });
   mocks.db.moment.update.mockResolvedValue({ id: "moment" });
@@ -71,6 +71,12 @@ describe("admin action authorization", () => {
     mocks.db.user.findUnique.mockResolvedValue(null);
     await expect(actions.deleteProject(form({ id: "item" }))).rejects.toThrow("Unauthorized");
     expect(mocks.db.project.delete).not.toHaveBeenCalled();
+  });
+
+  it("rejects an author session before performing any admin lookup or mutation", async () => {
+    mocks.session.mockResolvedValue({ user: { id: "author", role: "AUTHOR" } });
+    await expect(actions.saveArticle(idle, new FormData())).rejects.toThrow("Unauthorized");
+    expect(mocks.db.user.findUnique).not.toHaveBeenCalled();
   });
 });
 

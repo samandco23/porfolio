@@ -45,6 +45,7 @@ export async function middleware(req: NextRequest) {
   if (pathname === base || pathname.startsWith(`${base}/`)) {
     const rest = pathname === base ? "" : pathname.slice(base.length);
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+    if (token?.role === "AUTHOR") return new NextResponse(null, { status: 404 });
 
     // Login page: signed-in users go straight to the dashboard.
     if (rest === "/login") {

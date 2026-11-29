@@ -40,7 +40,7 @@ export function LoginForm({ adminBase }: { adminBase: string }) {
     rawCallback && rawCallback.startsWith(adminBase) ? rawCallback : null;
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 p-5">
+    <form method="post" onSubmit={onSubmit} className="space-y-4 p-5">
       <div>
         <label htmlFor="email" className="label-dark">
           Email

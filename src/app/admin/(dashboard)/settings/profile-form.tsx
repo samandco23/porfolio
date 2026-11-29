@@ -7,6 +7,7 @@ import { Save } from "lucide-react";
 import { profileSchema, type ProfileInput } from "@/lib/validators";
 import { saveProfile } from "@/lib/actions/admin";
 import { ImageUpload, useImageUploads } from "@/app/admin/_components/image-upload";
+import { FileUpload } from "@/app/admin/_components/file-upload";
 
 type ActionState = { ok: boolean; message: string; errors: Record<string, string> };
 
@@ -134,8 +135,10 @@ export function ProfileForm({ profile }: { profile: ProfileRecord }) {
             onUploaded={([url]) => setValue("avatarUrl", url, { shouldDirty: true, shouldValidate: true })} />
           <input className="input-dark" readOnly={uploading} placeholder="Or enter an image URL" {...register("avatarUrl")} />
         </Field>
-        <Field label="Resume URL (PDF)" hint="When provided, the résumé link appears on the homepage and About page." error={state.errors?.resumeUrl ?? errors.resumeUrl?.message}>
-          <input className="input-dark" placeholder="https://..." {...register("resumeUrl")} />
+        <Field label="CV (PDF)" hint="Le CV apparaît sur la page d’accueil et la page À propos." error={state.errors?.resumeUrl ?? errors.resumeUrl?.message}>
+          <FileUpload resume disabled={pending} onUploadChange={onUploadChange}
+            onUploaded={([file]) => setValue("resumeUrl", file.url, { shouldDirty: true, shouldValidate: true })} />
+          <input className="input-dark" readOnly={uploading} placeholder="Ou saisir un lien externe" {...register("resumeUrl")} />
         </Field>
         <Field label="SEO title" error={state.errors?.seoTitle ?? errors.seoTitle?.message}>
           <input className="input-dark" {...register("seoTitle")} />

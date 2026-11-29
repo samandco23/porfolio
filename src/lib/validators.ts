@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isReservedSlug } from "./constants";
 import { caseStudySchema, imageSource, webUrl } from "./project-content";
+import { isDocumentPath } from "./documents";
 
 // ─── Profile ────────────────────────────────────────────────
 
@@ -28,7 +29,7 @@ export const profileSchema = z.object({
     .or(z.literal("")),
   location: z.string().trim().max(120).optional().or(z.literal("")),
   avatarUrl: imageSource.optional().or(z.literal("")),
-  resumeUrl: webUrl.optional().or(z.literal("")),
+  resumeUrl: webUrl.or(z.string().trim().refine(isDocumentPath, "Use an uploaded PDF or an HTTP(S) URL")).optional().or(z.literal("")),
   seoTitle: z.string().trim().max(120).optional().or(z.literal("")),
   seoDescription: z.string().trim().max(300).optional().or(z.literal("")),
   available: z.boolean().default(true),

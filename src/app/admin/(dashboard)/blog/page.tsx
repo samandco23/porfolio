@@ -12,9 +12,10 @@ export const metadata = { title: "Admin — Articles" };
 export default async function AdminBlogPage() {
   const base = getAdminPath();
 
-  const articles = await prisma.article.findMany({
-    orderBy: [{ status: "asc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
-  });
+  const [articles, pending] = await Promise.all([
+    prisma.article.findMany({ orderBy: [{ status: "asc" }, { publishedAt: "desc" }, { createdAt: "desc" }] }),
+    prisma.articleSubmission.count({ where: { status: "PENDING" } }),
+  ]);
 
   return (
     <div className="max-w-5xl">
@@ -23,9 +24,12 @@ export default async function AdminBlogPage() {
           <p className="section-label">{"// content"}</p>
           <h1 className="mt-2 font-mono text-2xl text-white">Articles</h1>
         </div>
-        <Link href={`${base}/blog/new`} className="btn-primary">
-          <Plus className="h-4 w-4" /> New article
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`${base}/blog/review`} className="btn-ghost" prefetch={false}>Articles à valider{pending > 0 && ` (${pending})`}</Link>
+          <Link href={`${base}/blog/new`} className="btn-primary">
+            <Plus className="h-4 w-4" /> New article
+          </Link>
+        </div>
       </div>
 
       <div className="mt-8 space-y-2">

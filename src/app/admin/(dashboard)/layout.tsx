@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
+import { notFound } from "next/navigation";
 import {
   LayoutDashboard,
   UserCog,
@@ -10,8 +9,9 @@ import {
   Inbox,
   Images,
   ExternalLink,
+  Files,
 } from "lucide-react";
-import { authOptions } from "@/auth";
+import { getAdminSession } from "@/lib/admin-auth";
 import { prisma } from "@/lib/db";
 import { getAdminPath } from "@/lib/admin-path";
 import { AdminSidebarMobile } from "../_components/sidebar-mobile";
@@ -21,9 +21,9 @@ export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await getServerSession(authOptions);
+  const session = await getAdminSession();
   const base = getAdminPath();
-  if (!session) redirect(`${base}/login`);
+  if (!session) notFound();
 
   const NAV = [
     { href: base, label: "Dashboard", icon: LayoutDashboard },
@@ -32,6 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: `${base}/skills`, label: "Skills", icon: Wrench },
     { href: `${base}/blog`, label: "Articles", icon: Newspaper },
     { href: `${base}/moments`, label: "Events & Gallery", icon: Images },
+    { href: `${base}/files`, label: "Fichiers", icon: Files },
     { href: `${base}/messages`, label: "Inbox", icon: Inbox },
   ];
 

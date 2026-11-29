@@ -137,6 +137,12 @@ CLOUDINARY_API_SECRET="your-api-secret"
 
 Uploads require an admin session and the server validates the file signature.
 
+### Documents and guest authors
+
+Use **Profile & Settings** to upload the résumé as a PDF, then save the profile. It is downloadable from the homepage and About page. Use **Fichiers** in the admin sidebar to upload other files and copy shareable or Markdown download links. Documents are stored in PostgreSQL and may be downloaded by anyone with the link. The limit is 4 MB per file.
+
+Readers can register in **Espace auteurs** from the blog. Authors can save drafts, submit them for review, and revise submissions returned with feedback. Administrators review submissions in **Articles → Articles à valider**. Approval publishes the article under the author's display name.
+
 ### Contact notifications
 
 Create a [Resend](https://resend.com/docs/api-reference/emails/send-email) API key and verify the domain used for your sender address. Configure:

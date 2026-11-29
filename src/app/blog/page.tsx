@@ -20,6 +20,7 @@ export default async function BlogPage() {
   return (
     <div className="page-shell section-space">
       <PageHeading label={<SiteText name="app.blog.page.1" />} title={<SiteText name="app.blog.page.2" />} description={<SiteText name="redesign.blogIntro" />} />
+      <Link href="/auteurs" className="btn-ghost mt-5"><SiteText name="blog.authorWorkspace" /></Link>
 
       <div className="mt-12 space-y-0 border-t border-zinc-800">
         {articles.map((article, i) => (
