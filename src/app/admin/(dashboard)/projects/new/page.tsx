@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getAdminPath } from "@/lib/admin-path";
 import { ProjectEditor } from "../project-editor";
-import { imageUploadConfigured } from "@/lib/integrations";
 
 export const metadata = { title: "Admin — New project" };
 
@@ -19,7 +18,7 @@ export default function NewProjectPage() {
       </Link>
       <h1 className="mt-6 font-mono text-2xl text-white">New project</h1>
       <div className="mt-8">
-        <ProjectEditor adminBase={base} uploadEnabled={imageUploadConfigured()} />
+        <ProjectEditor adminBase={base} />
       </div>
     </div>
   );

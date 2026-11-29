@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { imageUploadConfigured } from "@/lib/integrations";
-import { MAX_IMAGE_BYTES, uploadImage, validateImage } from "@/lib/image-upload";
+import { MAX_IMAGE_BYTES } from "@/lib/media";
+import { InvalidImageError, uploadImage } from "@/lib/image-upload";
 
 export const runtime = "nodejs";
 
@@ -15,11 +15,8 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Sign in to upload an image." }, { status: 401 });
   }
-  if (!imageUploadConfigured()) {
-    return NextResponse.json({ error: "Image upload is not connected yet. Paste an image URL instead." }, { status: 503 });
-  }
   if (Number(request.headers.get("content-length")) > MAX_IMAGE_BYTES + 65536) {
-    return NextResponse.json({ error: "Choose an image smaller than 4 MB." }, { status: 413 });
+    return NextResponse.json({ error: "Choose an image up to 4 MB." }, { status: 413 });
   }
   let file: File;
   try {
@@ -27,13 +24,15 @@ export async function POST(request: Request) {
     const entry = data.get("file");
     if (!(entry instanceof File)) throw new Error("Choose an image to upload.");
     file = entry;
-    await validateImage(file);
-  } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Choose a valid image." }, { status: 400 });
+  } catch {
+    return NextResponse.json({ error: "Choose an image to upload." }, { status: 400 });
   }
   try {
     return NextResponse.json({ url: await uploadImage(file) });
-  } catch {
-    return NextResponse.json({ error: "Image upload failed. Please try again or paste an image URL." }, { status: 502 });
+  } catch (error) {
+    if (error instanceof InvalidImageError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    return NextResponse.json({ error: "Image upload failed. Please try again." }, { status: 502 });
   }
 }

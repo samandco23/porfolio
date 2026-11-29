@@ -21,11 +21,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   if (!project) notFound();
   const [projects, profile, { locale }] = await Promise.all([getPublishedProjects(), getProfile(), readPreferences()]);
   const related = projects.filter((p) => p.slug !== project.slug && p.tagList.some((tag) => project.tagList.includes(tag))).slice(0, 3);
+  const siteUrl = profile?.siteUrl || getSiteUrl();
   const structuredData = {
     "@context": "https://schema.org", "@type": "CreativeWork",
     name: project.title, description: project.description,
-    url: new URL(localizedPath(`/projects/${project.slug}`, locale), profile?.siteUrl || getSiteUrl()).toString(),
-    image: project.imageUrl || undefined,
+    url: new URL(localizedPath(`/projects/${project.slug}`, locale), siteUrl).toString(),
+    image: project.imageUrl ? new URL(project.imageUrl, siteUrl).href : undefined,
     dateModified: new Date(project.updatedAt).toISOString(),
     creator: profile?.fullName ? { "@type": "Person", name: profile.fullName } : undefined,
     keywords: project.tagList.join(", "),

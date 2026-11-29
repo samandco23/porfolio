@@ -150,6 +150,13 @@ model RateLimitBucket {
   @@index([resetAt])
 }
 
+model UploadedImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  mediaType String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
 // ─────────────────────────────────────────────────────────────
 // Lightweight analytics for the admin dashboard
 // ─────────────────────────────────────────────────────────────

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { profileSchema, type ProfileInput } from "@/lib/validators";
 import { saveProfile } from "@/lib/actions/admin";
-import { ImageUpload } from "@/app/admin/_components/image-upload";
+import { ImageUpload, useImageUploads } from "@/app/admin/_components/image-upload";
 
 type ActionState = { ok: boolean; message: string; errors: Record<string, string> };
 
@@ -31,9 +31,10 @@ export type ProfileRecord = {
   available: boolean;
 };
 
-export function ProfileForm({ profile, uploadEnabled = false }: { profile: ProfileRecord; uploadEnabled?: boolean }) {
+export function ProfileForm({ profile }: { profile: ProfileRecord }) {
   const [state, setState] = useState<ActionState>({ ok: false, message: "", errors: {} });
   const [pending, startTransition] = useTransition();
+  const { uploading, onUploadChange } = useImageUploads();
 
   const {
     register,
@@ -125,9 +126,9 @@ export function ProfileForm({ profile, uploadEnabled = false }: { profile: Profi
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Avatar URL" error={state.errors?.avatarUrl ?? errors.avatarUrl?.message}>
-          <input className="input-dark" placeholder="https://..." {...register("avatarUrl")} />
-          <ImageUpload enabled={uploadEnabled} onUploaded={(url) => setValue("avatarUrl", url, { shouldDirty: true, shouldValidate: true })} />
+        <Field label="Avatar URL (optional)" error={state.errors?.avatarUrl ?? errors.avatarUrl?.message}>
+          <ImageUpload disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValue("avatarUrl", url, { shouldDirty: true, shouldValidate: true })} />
+          <input className="input-dark" placeholder="Or enter an image URL" {...register("avatarUrl")} />
         </Field>
         <Field label="Resume URL (PDF)" hint="When provided, the résumé link appears on the homepage and About page." error={state.errors?.resumeUrl ?? errors.resumeUrl?.message}>
           <input className="input-dark" placeholder="https://..." {...register("resumeUrl")} />
@@ -144,7 +145,7 @@ export function ProfileForm({ profile, uploadEnabled = false }: { profile: Profi
       </div>
 
       <div className="flex items-center gap-4 border-t border-zinc-800 pt-5">
-        <button type="submit" disabled={pending} className="btn-primary">
+        <button type="submit" disabled={pending || uploading} className="btn-primary">
           <Save className="h-4 w-4" /> {pending ? "Saving..." : "Save profile"}
         </button>
         {state.message && (

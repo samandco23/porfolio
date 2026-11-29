@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { webUrl } from "./project-content";
+import { imageSource } from "./project-content";
 import { isReservedSlug } from "./constants";
 
 export const MOMENT_KINDS = ["EVENT", "MEMORY", "GALLERY"] as const;
-const photoSchema = z.object({ url: webUrl, caption: z.string().trim().max(200).default("") });
+const photoSchema = z.object({ url: imageSource, caption: z.string().trim().max(200).default("") });
 export type MomentPhoto = z.infer<typeof photoSchema>;
 
 /** One photo per line: https://… | optional caption. */
@@ -36,8 +36,8 @@ export const momentSchema = z.object({
   }, "Use a year, month (YYYY-MM) or calendar date (YYYY-MM-DD)").default(""),
   location: z.string().trim().max(120).default(""),
   album: z.string().trim().max(80).default(""),
-  coverUrl: webUrl.or(z.literal("")).default(""),
-  images: z.string().max(16000).refine((value) => z.array(photoSchema).max(20).safeParse(readPhotoLines(value)).success, "Use up to 20 HTTP(S) image URLs, one per line, with optional captions (200 characters max)").default(""),
+  coverUrl: imageSource.or(z.literal("")).default(""),
+  images: z.string().max(16000).refine((value) => z.array(photoSchema).max(20).safeParse(readPhotoLines(value)).success, "Add up to 20 images, one per line, with optional captions (200 characters max)").default(""),
   featured: z.boolean().default(false),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("DRAFT"),
   order: z.coerce.number().int().min(0).max(999).default(0),

@@ -1,9 +1,12 @@
 import { z } from "zod";
+import { isUploadedImagePath } from "./media";
 
 export const webUrl = z.string().trim().max(500).url("Must be a valid URL").refine(
   (value) => /^https?:\/\//i.test(value),
   "Use an HTTP or HTTPS URL",
 );
+
+export const imageSource = webUrl.or(z.string().trim().refine(isUploadedImagePath, "Use an uploaded image or an HTTP(S) URL"));
 
 export const caseStudySchema = z.object({
   challenge: z.string().trim().max(2000).default(""),
@@ -11,8 +14,8 @@ export const caseStudySchema = z.object({
   outcome: z.string().trim().max(2000).default(""),
   screenshots: z.string().trim().max(4000).default("").refine((value) => {
     const urls = value.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
-    return urls.length <= 6 && urls.every((url) => url.length <= 500 && webUrl.safeParse(url).success);
-  }, "Add up to 6 image URLs, one per line (HTTP or HTTPS)"),
+    return urls.length <= 6 && urls.every((url) => imageSource.safeParse(url).success);
+  }, "Add up to 6 images, one per line"),
 });
 
 export type CaseStudy = z.infer<typeof caseStudySchema>;

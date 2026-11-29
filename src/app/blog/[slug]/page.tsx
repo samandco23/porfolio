@@ -21,11 +21,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
   const [profile, { locale }] = await Promise.all([getProfile(), readPreferences()]);
+  const siteUrl = profile?.siteUrl || getSiteUrl();
   const structuredData = {
     "@context": "https://schema.org", "@type": "BlogPosting",
     headline: article.title, description: article.excerpt,
-    url: new URL(localizedPath(`/blog/${article.slug}`, locale), profile?.siteUrl || getSiteUrl()).toString(),
-    image: article.coverUrl || undefined,
+    url: new URL(localizedPath(`/blog/${article.slug}`, locale), siteUrl).toString(),
+    image: article.coverUrl ? new URL(article.coverUrl, siteUrl).href : undefined,
     datePublished: new Date(article.publishedAt ?? article.createdAt).toISOString(),
     dateModified: new Date(article.updatedAt).toISOString(),
     author: profile?.fullName ? { "@type": "Person", name: profile.fullName } : undefined,

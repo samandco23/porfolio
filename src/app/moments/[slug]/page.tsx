@@ -25,7 +25,8 @@ export default async function MomentPage({ params }: { params: Promise<{ slug: s
   const photos = parseMomentPhotos(moment.images);
   const coverPhoto = photos.find((photo) => photo.url === moment.coverUrl);
   const galleryPhotos = photos.filter((photo) => photo.url !== moment.coverUrl);
-  const jsonLd = { "@context": "https://schema.org", "@type": "CreativeWork", name: moment.title, description: moment.description, url: new URL(localizedPath(`/moments/${moment.slug}`, locale), profile?.siteUrl || getSiteUrl()).toString(), creator: profile?.fullName ? { "@type": "Person", name: profile.fullName } : undefined, image: [moment.coverUrl, ...photos.map((photo) => photo.url)].filter(Boolean) };
+  const siteUrl = profile?.siteUrl || getSiteUrl();
+  const jsonLd = { "@context": "https://schema.org", "@type": "CreativeWork", name: moment.title, description: moment.description, url: new URL(localizedPath(`/moments/${moment.slug}`, locale), siteUrl).toString(), creator: profile?.fullName ? { "@type": "Person", name: profile.fullName } : undefined, image: [moment.coverUrl, ...photos.map((photo) => photo.url)].flatMap((source) => source ? [new URL(source, siteUrl).href] : []) };
   return <article className="mx-auto max-w-5xl px-6 py-16 md:py-24">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
     <Link href="/moments" className="inline-flex min-h-11 items-center font-mono text-xs text-zinc-400 hover:text-accent"><SiteText name="moments.back" /></Link>

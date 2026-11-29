@@ -5,7 +5,6 @@ import { prisma } from "@/lib/db";
 import { parseTags, toDateTimeLocalValue } from "@/lib/utils";
 import { getAdminPath } from "@/lib/admin-path";
 import { ArticleEditor } from "../article-editor";
-import { imageUploadConfigured } from "@/lib/integrations";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +42,6 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
       <div className="mt-8">
         <ArticleEditor
           adminBase={base}
-          uploadEnabled={imageUploadConfigured()}
           article={{
             id: article.id,
             title: article.title,

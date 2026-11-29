@@ -125,7 +125,9 @@ After saving a project or article, use **Preview saved version** to open its pri
 
 ### Image uploads
 
-Create a [Cloudinary](https://cloudinary.com/documentation/image_upload_api_reference) product environment and add its credentials to your local `.env` and Vercel environment variables:
+Choose an image file in the admin editor and save the form to attach it. Direct uploads support project covers and screenshots, article covers, avatars, and moment covers and galleries. JPEG, PNG, WebP and AVIF files up to 4 MB are accepted. Existing image URLs remain supported.
+
+New files use the existing PostgreSQL database by default. Apply the Prisma schema before running locally. The `vercel-build` script applies it during deployment. To store new uploads in Cloudinary's `portfolio` folder, set these optional server-side variables:
 
 ```dotenv
 CLOUDINARY_CLOUD_NAME="your-cloud-name"
@@ -133,7 +135,7 @@ CLOUDINARY_API_KEY="your-api-key"
 CLOUDINARY_API_SECRET="your-api-secret"
 ```
 
-The upload control supports project images, screenshots, article covers and avatars. It accepts JPEG, PNG, WebP and AVIF files up to 4 MB. Uploads require an admin session, validate the file signature, and send credentials only from the server. Images are stored in Cloudinary's `portfolio` folder. Save the editor after uploading to attach the image to your content. Without credentials, you can still paste an external image URL.
+Uploads require an admin session and the server validates the file signature.
 
 ### Contact notifications
 

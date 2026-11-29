@@ -6,14 +6,15 @@ import { MOMENT_KINDS, photoLines } from "@/lib/moments";
 import type { MomentInput } from "@/lib/moments";
 import { slugify } from "@/lib/utils";
 import { Field } from "../settings/profile-form";
-import { ImageUpload } from "@/app/admin/_components/image-upload";
+import { ImageUpload, useImageUploads } from "@/app/admin/_components/image-upload";
 
 type EditableMoment = MomentInput & { id?: string };
 const EMPTY: EditableMoment = { title: "", slug: "", kind: "MEMORY", description: "", content: "", date: "", location: "", album: "", coverUrl: "", images: "", status: "DRAFT", featured: false, order: 0 };
-export function MomentEditor({ moment, adminBase, uploadEnabled }: { moment?: Omit<EditableMoment, "date" | "location" | "album" | "coverUrl"> & { date: string | null; location: string | null; album: string | null; coverUrl: string | null }; adminBase: string; uploadEnabled: boolean }) {
+export function MomentEditor({ moment, adminBase }: { moment?: Omit<EditableMoment, "date" | "location" | "album" | "coverUrl"> & { date: string | null; location: string | null; album: string | null; coverUrl: string | null }; adminBase: string }) {
   const [values, setValues] = useState<EditableMoment>(moment ? { ...moment, date: moment.date ?? "", location: moment.location ?? "", album: moment.album ?? "", coverUrl: moment.coverUrl ?? "", images: photoLines(moment.images) } : EMPTY);
   const [precision, setPrecision] = useState(moment?.date?.length === 4 ? "year" : moment?.date?.length === 7 ? "month" : "day");
   const [pending, startTransition] = useTransition();
+  const { uploading, onUploadChange } = useImageUploads();
   const [state, setState] = useState({ ok: false, message: "", errors: {} as Record<string, string> });
   const router = useRouter();
   const textField = (name: keyof EditableMoment, label: string, rows?: number) => <Field label={label} error={state.errors[name]}>{rows ? <textarea name={name} className="input-dark resize-y" rows={rows} value={String(values[name] ?? "")} onChange={(event) => setValues({ ...values, [name]: event.target.value })} /> : <input name={name} className="input-dark" type={name === "date" ? precision === "year" ? "number" : precision === "month" ? "month" : "date" : name === "order" ? "number" : "text"} min={name === "order" ? 0 : name === "date" && precision === "year" ? 1900 : undefined} max={name === "order" ? 999 : name === "date" && precision === "year" ? 2199 : undefined} value={String(values[name] ?? "")} onChange={(event) => setValues({ ...values, [name]: event.target.value })} />}</Field>;
@@ -32,12 +33,12 @@ export function MomentEditor({ moment, adminBase, uploadEnabled }: { moment?: Om
       {textField("date", "Date (optional)")}{textField("location", "Location (optional)")}{textField("album", "Album (optional)")}{textField("order", "Order")}
     </div>
     {textField("description", "Summary *", 3)}{textField("content", "Story / event details (Markdown)", 8)}
-    {textField("coverUrl", "Cover image URL")}
-    <ImageUpload enabled={uploadEnabled} onUploaded={(url) => setValues((current) => ({ ...current, coverUrl: url }))} />
-    <Field label="Gallery photos" hint="One HTTP(S) image URL per line, optionally followed by | caption. Up to 20 photos." error={state.errors.images}><textarea name="images" rows={8} className="input-dark resize-y" value={values.images} onChange={(event) => setValues({ ...values, images: event.target.value })} /></Field>
-    <ImageUpload enabled={uploadEnabled} onUploaded={(url) => setValues((current) => ({ ...current, images: [current.images, url].filter(Boolean).join("\n") }))} />
+    <ImageUpload label="Choose cover image" disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValues((current) => ({ ...current, coverUrl: url }))} />
+    {textField("coverUrl", "Cover image URL (optional)")}
+    <Field label="Gallery photos" hint="Up to 20 photos, one per line. Add | caption for an optional caption." error={state.errors.images}><textarea name="images" rows={8} className="input-dark resize-y" value={values.images} onChange={(event) => setValues({ ...values, images: event.target.value })} /></Field>
+    <ImageUpload label="Add a gallery photo" disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValues((current) => ({ ...current, images: [current.images, url].filter(Boolean).join("\n") }))} />
     <label className="flex items-center gap-3 text-sm text-zinc-300"><input name="featured" type="checkbox" checked={values.featured} onChange={(event) => setValues({ ...values, featured: event.target.checked })} /> Feature on homepage</label>
-    <button disabled={pending} className="btn-primary">{pending ? "Saving…" : "Save moment"}</button>
+    <button disabled={pending || uploading} className="btn-primary">{pending ? "Saving…" : "Save moment"}</button>
     {state.message && <p role="status" className={state.ok ? "text-accent" : "text-red-400"}>{state.message}</p>}
   </form>;
 }

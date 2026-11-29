@@ -9,7 +9,7 @@ import { articleSchema, type ArticleInput } from "@/lib/validators";
 import { saveArticle } from "@/lib/actions/admin";
 import { slugify } from "@/lib/utils";
 import { Field } from "@/app/admin/(dashboard)/settings/profile-form";
-import { ImageUpload } from "@/app/admin/_components/image-upload";
+import { ImageUpload, useImageUploads } from "@/app/admin/_components/image-upload";
 
 type ActionState = { ok: boolean; message: string; errors: Record<string, string> };
 
@@ -25,12 +25,13 @@ export type ArticleRecord = {
   publishedAt: string | null; // datetime-local string
 };
 
-export function ArticleEditor({ article, uploadEnabled = false, adminBase }: {
-  article?: ArticleRecord; uploadEnabled?: boolean; adminBase: string;
+export function ArticleEditor({ article, adminBase }: {
+  article?: ArticleRecord; adminBase: string;
 }) {
   const router = useRouter();
   const [state, setState] = useState<ActionState>({ ok: false, message: "", errors: {} });
   const [pending, startTransition] = useTransition();
+  const { uploading, onUploadChange } = useImageUploads();
 
   const {
     register,
@@ -119,9 +120,9 @@ export function ArticleEditor({ article, uploadEnabled = false, adminBase }: {
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Cover image URL" error={state.errors?.coverUrl ?? errors.coverUrl?.message}>
-            <input className="input-dark" placeholder="https://..." {...register("coverUrl")} />
-            <ImageUpload enabled={uploadEnabled} onUploaded={(url) => setValue("coverUrl", url, { shouldDirty: true, shouldValidate: true })} />
+          <Field label="Cover image URL (optional)" error={state.errors?.coverUrl ?? errors.coverUrl?.message}>
+            <ImageUpload disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValue("coverUrl", url, { shouldDirty: true, shouldValidate: true })} />
+            <input className="input-dark" placeholder="Or enter an image URL" {...register("coverUrl")} />
           </Field>
           <Field label="Tags" hint="Comma-separated, max 12.">
             <input className="input-dark" placeholder="security, osint" {...register("tags")} />
@@ -142,7 +143,7 @@ export function ArticleEditor({ article, uploadEnabled = false, adminBase }: {
       </div>
 
       <div className="flex items-center gap-4">
-        <button type="submit" disabled={pending} className="btn-primary">
+        <button type="submit" disabled={pending || uploading} className="btn-primary">
           <Save className="h-4 w-4" /> {pending ? "Saving..." : "Save article"}
         </button>
         {article?.id && <a href={`${adminBase}/blog/${article.id}/preview`} target="_blank" rel="noopener noreferrer" className="btn-ghost">Preview saved version</a>}

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MAX_IMAGE_BYTES, uploadImage, validateImage } from "@/lib/image-upload";
+import { uploadImage, validateImage } from "@/lib/image-upload";
+import { MAX_IMAGE_BYTES } from "@/lib/media";
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aC1cAAAAASUVORK5CYII=", "base64");
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -9,6 +10,7 @@ describe("image uploads", () => {
     await expect(validateImage(new File([png], "test.png", { type: "image/png" }))).resolves.toBeUndefined();
     await expect(validateImage(new File(["not an image"], "fake.png", { type: "image/png" }))).rejects.toThrow("valid");
     await expect(validateImage(new File(["<svg></svg>"], "test.svg", { type: "image/svg+xml" }))).rejects.toThrow("valid");
+    await expect(validateImage(new File([png], "test.png", { type: "constructor" }))).rejects.toThrow("valid");
     await expect(validateImage(new File([new Uint8Array(MAX_IMAGE_BYTES + 1)], "big.png", { type: "image/png" }))).rejects.toThrow("4 MB");
   });
 

@@ -1,4 +1,4 @@
-export function imageUploadConfigured(): boolean {
+export function cloudinaryConfigured(): boolean {
   return Boolean(
     process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET,
   );

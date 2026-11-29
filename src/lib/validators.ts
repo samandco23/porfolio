@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isReservedSlug } from "./constants";
-import { caseStudySchema, webUrl } from "./project-content";
+import { caseStudySchema, imageSource, webUrl } from "./project-content";
 
 // ─── Profile ────────────────────────────────────────────────
 
@@ -27,7 +27,7 @@ export const profileSchema = z.object({
     .optional()
     .or(z.literal("")),
   location: z.string().trim().max(120).optional().or(z.literal("")),
-  avatarUrl: webUrl.optional().or(z.literal("")),
+  avatarUrl: imageSource.optional().or(z.literal("")),
   resumeUrl: webUrl.optional().or(z.literal("")),
   seoTitle: z.string().trim().max(120).optional().or(z.literal("")),
   seoDescription: z.string().trim().max(300).optional().or(z.literal("")),
@@ -72,7 +72,7 @@ export const projectSchema = z.object({
     .refine((s) => !isReservedSlug(s), "This slug is reserved"),
   description: z.string().trim().min(10, "Description must be at least 10 characters").max(500),
   content: z.string().trim().max(20000).default(""),
-  imageUrl: webUrl.optional().or(z.literal("")),
+  imageUrl: imageSource.optional().or(z.literal("")),
   repoUrl: webUrl.optional().or(z.literal("")),
   demoUrl: webUrl.optional().or(z.literal("")),
   tags: tagsField,
@@ -109,7 +109,7 @@ export const articleSchema = z.object({
     .refine((s) => !isReservedSlug(s), "This slug is reserved"),
   excerpt: z.string().trim().min(10, "Excerpt must be at least 10 characters").max(400),
   content: z.string().trim().min(20, "Content must be at least 20 characters").max(60000),
-  coverUrl: webUrl.optional().or(z.literal("")),
+  coverUrl: imageSource.optional().or(z.literal("")),
   tags: tagsField,
   status: z.enum(["DRAFT", "PUBLISHED"]).default("DRAFT"),
   publishedAt: z.string().refine(

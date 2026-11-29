@@ -5,7 +5,6 @@ import { prisma } from "@/lib/db";
 import { parseTags } from "@/lib/utils";
 import { getAdminPath } from "@/lib/admin-path";
 import { ProjectEditor } from "../project-editor";
-import { imageUploadConfigured } from "@/lib/integrations";
 import { parseProjectContent } from "@/lib/project-content";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +44,6 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
       <div className="mt-8">
         <ProjectEditor
           adminBase={base}
-          uploadEnabled={imageUploadConfigured()}
           project={{
             id: project.id,
             title: project.title,

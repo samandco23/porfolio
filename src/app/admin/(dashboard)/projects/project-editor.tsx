@@ -9,7 +9,7 @@ import { projectSchema, type ProjectInput } from "@/lib/validators";
 import { saveProject } from "@/lib/actions/admin";
 import { slugify } from "@/lib/utils";
 import { Field } from "@/app/admin/(dashboard)/settings/profile-form";
-import { ImageUpload } from "@/app/admin/_components/image-upload";
+import { ImageUpload, useImageUploads } from "@/app/admin/_components/image-upload";
 
 type ActionState = { ok: boolean; message: string; errors: Record<string, string> };
 
@@ -33,12 +33,13 @@ export type ProjectRecord = {
   screenshots?: string;
 };
 
-export function ProjectEditor({ project, uploadEnabled = false, adminBase }: {
-  project?: ProjectRecord; uploadEnabled?: boolean; adminBase: string;
+export function ProjectEditor({ project, adminBase }: {
+  project?: ProjectRecord; adminBase: string;
 }) {
   const router = useRouter();
   const [state, setState] = useState<ActionState>({ ok: false, message: "", errors: {} });
   const [pending, startTransition] = useTransition();
+  const { uploading, onUploadChange } = useImageUploads();
 
   const {
     register,
@@ -127,9 +128,9 @@ export function ProjectEditor({ project, uploadEnabled = false, adminBase }: {
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Image URL" error={state.errors?.imageUrl ?? errors.imageUrl?.message}>
-            <input className="input-dark" placeholder="https://..." {...register("imageUrl")} />
-            <ImageUpload enabled={uploadEnabled} onUploaded={(url) => setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })} />
+          <Field label="Project image URL (optional)" error={state.errors?.imageUrl ?? errors.imageUrl?.message}>
+            <ImageUpload disabled={pending} onUploadChange={onUploadChange} onUploaded={(url) => setValue("imageUrl", url, { shouldDirty: true, shouldValidate: true })} />
+            <input className="input-dark" placeholder="Or enter an image URL" {...register("imageUrl")} />
           </Field>
           <Field label="Year" error={state.errors?.year ?? errors.year?.message}>
             <input className="input-dark" placeholder="2026" {...register("year")} />
@@ -180,14 +181,14 @@ export function ProjectEditor({ project, uploadEnabled = false, adminBase }: {
         <Field label="Screenshots" hint="Up to 6 image URLs, one per line." error={state.errors?.screenshots ?? errors.screenshots?.message}>
           <textarea rows={4} className="input-dark resize-y" {...register("screenshots")} />
         </Field>
-        <ImageUpload enabled={uploadEnabled} label="Add a screenshot" onUploaded={(url) => {
+        <ImageUpload disabled={pending} onUploadChange={onUploadChange} label="Add a screenshot" onUploaded={(url) => {
           const current = watch("screenshots") || "";
           setValue("screenshots", [current.trim(), url].filter(Boolean).join("\n"), { shouldDirty: true, shouldValidate: true });
         }} />
       </section>
 
       <div className="flex items-center gap-4">
-        <button type="submit" disabled={pending} className="btn-primary">
+        <button type="submit" disabled={pending || uploading} className="btn-primary">
           <Save className="h-4 w-4" /> {pending ? "Saving..." : "Save project"}
         </button>
         {project?.id && <a href={`${adminBase}/projects/${project.id}/preview`} target="_blank" rel="noopener noreferrer" className="btn-ghost">Preview saved version</a>}

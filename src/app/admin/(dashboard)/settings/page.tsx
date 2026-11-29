@@ -7,7 +7,7 @@ import { resolveSiteContent } from "@/lib/site-content";
 import { prisma } from "@/lib/db";
 import { ProfileForm } from "./profile-form";
 import { SocialLinksManager } from "./social-links-manager";
-import { imageUploadConfigured, contactNotificationsConfigured } from "@/lib/integrations";
+import { cloudinaryConfigured, contactNotificationsConfigured } from "@/lib/integrations";
 
 export const dynamic = "force-dynamic";
 
@@ -43,11 +43,11 @@ export default async function AdminSettingsPage() {
       <section className="border-y border-zinc-800 py-6">
         <h2 className="font-mono text-lg text-white">Connected services</h2>
         <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-          <div><dt className="text-zinc-400">Image uploads</dt><dd className="mt-1 text-accent">{imageUploadConfigured() ? "Cloudinary connected" : "Not connected · image URLs still work"}</dd></div>
+          <div><dt className="text-zinc-400">Image uploads</dt><dd className="mt-1 text-accent">{cloudinaryConfigured() ? "Cloudinary connected" : "PostgreSQL storage"}</dd></div>
           <div><dt className="text-zinc-400">Contact notifications</dt><dd className="mt-1 text-accent">{contactNotificationsConfigured() ? "Email notifications enabled" : "Not connected · messages stay in your inbox"}</dd></div>
         </dl>
       </section>
-      <ProfileForm profile={profile} uploadEnabled={imageUploadConfigured()} />
+      <ProfileForm profile={profile} />
       <SocialLinksManager socialLinks={serializableLinks(socialLinks)} />
       <SiteContentForm content={resolveSiteContent(siteContent?.data)} />
       <TranslationsForm sources={sources} content={resolveSiteContent(siteContent?.data)} />
