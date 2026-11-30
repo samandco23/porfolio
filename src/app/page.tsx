@@ -40,7 +40,7 @@ export default async function HomePage() {
               {github && <a href={github.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-mono text-xs text-zinc-300 underline decoration-zinc-600 underline-offset-4 transition-colors hover:text-accent focus-visible:text-accent"><Github aria-hidden="true" className="h-4 w-4" /><SiteText name="home.githubLink" /></a>}
             </div>}
           </div>
-          <OrbitMark initials={initials} />
+          <OrbitMark initials={initials} animate />
         </div>
         <div className="hero-baseline">{profile?.location && <span className="inline-flex items-center gap-2"><MapPin aria-hidden="true" className="h-4 w-4 text-accent" />{profile.location}</span>}<span className="max-w-2xl">{profile?.specialties || profile?.tagline}</span></div>
       </div>

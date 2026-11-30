@@ -291,6 +291,14 @@
   from { stroke-dashoffset: 1600; }
   to { stroke-dashoffset: 0; }
 }
+@keyframes orbit-revolve {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(1turn); }
+}
+@keyframes orbit-trace {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -56; }
+}
 @keyframes loading-trace {
   from { transform: translateX(-100%) scaleX(.4); }
   to { transform: translateX(100%) scaleX(.4); }
@@ -311,6 +319,11 @@
   .orbit-ring { stroke-dasharray: 1600; animation: orbit-draw 1.3s cubic-bezier(.22, 1, .36, 1) both; }
   .orbit-ring-outer { animation-delay: 160ms; }
   .orbit-ring-inner { animation-delay: 280ms; }
+  .orbit-animated .orbit-satellites,
+  .orbit-animated .orbit-signals {
+    transform-box: view-box;
+    transform-origin: center;
+  }
   .project-cover { transition: transform .32s cubic-bezier(.22, 1, .36, 1), border-color .22s ease; }
   .project-card:hover .project-cover, .project-card:focus-visible .project-cover { transform: translate3d(0, -5px, 0); border-color: rgb(var(--accent) / .55); }
   .project-card:active .project-cover { transform: translate3d(0, -2px, 0); }
@@ -324,6 +337,11 @@
   .route-loading-rule { @apply relative h-px overflow-hidden bg-zinc-800; }
   .route-loading-rule::after { content: ''; @apply absolute inset-0 bg-accent; animation: loading-trace 1.25s ease-in-out infinite; }
   .loading-placeholder { @apply rounded-sm bg-zinc-900; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-animated .orbit-satellites { animation: orbit-revolve 4.6s cubic-bezier(.32, .02, .23, 1); }
+  .orbit-animated .orbit-signals { animation: orbit-revolve 4.6s cubic-bezier(.32, .02, .23, 1) reverse; }
+  .orbit-animated .orbit-track { animation: orbit-trace 4.6s ease-out; }
 }
 @media (max-width: 1023px) {
   .orbit-mark { pointer-events: none; }
