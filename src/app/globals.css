@@ -54,7 +54,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
+    :where(:not(.orbit-animated :is(.orbit-satellites, .orbit-signals, .orbit-track))),
     *::before,
     *::after {
       scroll-behavior: auto !important;
@@ -229,6 +229,8 @@
   .hero-name > span { display: block; }
   .orbit-mark { @apply mx-auto w-full max-w-[34rem]; aspect-ratio: 1; }
   .orbit-core { fill: rgb(var(--surface)); }
+  .orbit-panel { display: grid; justify-items: end; }
+  .orbit-control { min-height: 2.75rem; font-size: .75rem; }
   .hero-baseline { @apply flex flex-wrap items-center justify-between gap-5 border-t border-zinc-800 py-6 font-mono text-xs text-zinc-400; }
   .stack-strip { @apply flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-zinc-800 py-7; }
   .stack-strip li { @apply flex items-center gap-6 font-mono text-sm text-zinc-300; }
@@ -268,7 +270,7 @@
   .moment-card-wide { display: grid; grid-template-columns: 1.45fr 1fr; gap: 2.5rem; align-items: center; }
 }
 @media (max-width: 1023px) {
-  .hero-grid .orbit-mark { position: absolute; right: -8rem; top: 1rem; width: 26rem; opacity: .18; z-index: -1; }
+  .hero-grid .orbit-mark { position: absolute; right: -8rem; top: 1rem; width: 26rem; opacity: .22; z-index: -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cover-geometry, .project-cover img, .moment-media img { transform: none !important; }
@@ -338,15 +340,15 @@
   .route-loading-rule::after { content: ''; @apply absolute inset-0 bg-accent; animation: loading-trace 1.25s ease-in-out infinite; }
   .loading-placeholder { @apply rounded-sm bg-zinc-900; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .orbit-animated .orbit-satellites { animation: orbit-revolve 4.6s cubic-bezier(.32, .02, .23, 1); }
-  .orbit-animated .orbit-signals { animation: orbit-revolve 4.6s cubic-bezier(.32, .02, .23, 1) reverse; }
-  .orbit-animated .orbit-track { animation: orbit-trace 4.6s ease-out; }
-}
+.orbit-animated .orbit-satellites { animation: orbit-revolve 9s linear infinite; }
+.orbit-animated .orbit-signals { animation: orbit-revolve 13.5s linear infinite reverse; }
+.orbit-animated .orbit-track { animation: orbit-trace 2.5s linear infinite; }
+.orbit-mark[data-animation="paused"] :is(.orbit-satellites, .orbit-signals, .orbit-track) { animation-play-state: paused; }
 @media (max-width: 1023px) {
   .orbit-mark { pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .orbit-mark[data-animation="auto"] :is(.orbit-satellites, .orbit-signals, .orbit-track) { animation: none; }
   .page-transition, .hero-enter, .orbit-graphic > svg, .orbit-ring, .skill-group[open] > ul {
     animation: none !important;
     opacity: 1 !important;
