@@ -1,13 +1,27 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { Pause, Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { usePreferences } from "./site-content";
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const preference = window.matchMedia(reducedMotionQuery);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
+}
+
+function readReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+
+function serverReducedMotion() { return false; }
 
 /** Decorative identity drawing. Its pointer response is disabled for reduced motion. */
 export function OrbitMark({ initials = "BK", animate = false }: { initials?: string; animate?: boolean }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useSyncExternalStore(subscribeToReducedMotion, readReducedMotion, serverReducedMotion);
   const { locale } = usePreferences();
   const [animation, setAnimation] = useState<"auto" | "playing" | "paused">("auto");
   const playing = animation === "playing" || (animation === "auto" && !reduceMotion);
